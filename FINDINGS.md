@@ -66,7 +66,7 @@ Only one model fits at a time. Close ComfyUI and anything else that uses the GPU
 - (g) The wrong start order from run 1 again.
 - (h) Out of time in the middle of a larger edit, which left the file broken. Two minutes earlier about 6 of its own tests were failing, so 0/11 understates the work.
 - (i) Stopped after 9 minutes, when testing ended. Not a model failure.
-- Over its three runs Qwen4 solved billing 3 of 3 times, migration 3 of 3, language 2 of 3 and the job runner 1 of 3.
+- Over its three runs Qwen4 solved billing 3 of 3 times, migration 3 of 3, language 2 of 3 and the job runner 1 of 3. After the other models were removed, billing alone was run once more on the final configuration: 12/12 in 235 seconds.
 - Qwen4 needs 30 to 34 minutes for all four tasks. In run 1, 3 of its 186 tool calls failed, two of them refused by the test's own permission rule. Runs 2 and 3 had 1 and 2 failed calls.
 - Each row is a single run, and results vary between runs. Small differences are not evidence. Only Qwen4 has been repeated with the same setup.
 - On task 1 Qwen had 0 failed tool calls out of 20. Gemma had 5 out of 24.
