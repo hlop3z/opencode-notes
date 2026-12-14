@@ -1,0 +1,44 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "local/qwen4-35b",
+  "provider": {
+    "local": {
+      "name": "Local",
+      "npm": "@ai-sdk/openai-compatible",
+      "options": {
+        "baseURL": "http://localhost:8000/v1"
+      },
+      "models": {
+        "qwen4-35b": {
+          "name": "Qwen4 35B A3B",
+          "options": {
+            "temperature": 1.0,
+            "top_p": 0.95
+          },
+          "reasoning": true,
+          "tool_call": true,
+          "limit": {
+            "context": 126976,
+            "output": 32768
+          },
+          "interleaved": {
+            "field": "reasoning_content"
+          }
+        }
+      }
+    }
+  },
+  "tools": {
+    "filesystem_*": false
+  },
+  "agent": {
+    "build": {
+      "prompt": "{file:./coder.md}"
+    }
+  },
+  "permission": {
+    "skill": {
+      "*": "deny"
+    }
+  }
+}
