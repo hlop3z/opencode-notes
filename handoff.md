@@ -46,7 +46,8 @@ Four downloads were deleted (71 GB): two builds each of Gemma 4 26B and Qwen3.6 
 | Check | Result |
 | --- | --- |
 | Four tasks, three full runs | 3 of 4 solved each time |
-| Billing task on the final configuration | Pass, 12/12 in 235 s |
+| Billing task on the final configuration | Pass, 12/12 in 235 s; with the pinned model, 12/12 in 254 s |
+| Pinned download into an empty volume | Pass, with a tiny split model, not the real one |
 | `python e2e/run.py --self-test` | Pass, in this repo and in a fresh clone |
 | Compose setup from a fresh clone | Valid and identical to this repo's |
 | `opencode.json` used from another folder through `OPENCODE_CONFIG` | Pass, on a small file task |
@@ -63,15 +64,15 @@ Not validated: a first start with an empty volume (the 30 GB download through th
 
 - **Qwen4 claims success when bugs remain.** Its own tests passed in runs that failed the hidden ones. Review its work, above all concurrent code.
 - **Memory is tight.** About 1 GB of GPU memory stays free. Windows ran low once and the test jobs were stopped. Close Chrome and ComfyUI first, or lower `-c` in `models/qwen4.env` and `context` in `opencode.json` together.
-- **The model download is not pinned.** The image is, but `-hf` takes the newest upload. If results change on another PC, compare the revision with the one above.
+- **The server checks its files against Hugging Face at each start.** The model is pinned by `REVISION` in `models/qwen4.env`, so the content can't change. But if a `.etag` file next to the model is missing or Hugging Face reports a different value, the same 30 GB downloads again.
 - **The server doesn't start by itself** after a reboot.
 - **Compose warns that the volume wasn't created by it.** Harmless, but `docker compose down -v` may delete the download.
 - **Scores are from a few runs** and vary. Qwen3.6 and Gemma were tested less evenly; see "Not tested" in `FINDINGS.md`.
 
-## Outside this repo, unchanged
+## Outside this repo
 
-- `~/.config/opencode/opencode.jsonc` still points to Ollama, which is no longer installed.
-- `OPENCODE_CONFIG` is not set permanently, so other projects don't use this model yet.
+- `OPENCODE_CONFIG` is set for the Windows user and points to this repo's `opencode.json`, so every project uses this model, `coder.md` and the skills block. Moving this repo breaks that.
+- `~/.config/opencode/opencode.jsonc` no longer lists Ollama. The old version is next to it as `opencode.jsonc.bak-2026-12-14`.
 - The vLLM images `vllm/vllm-openai:latest` (28 GB) and `:gemma4-unified-cu129` (36 GB) belong to the user. This setup doesn't need them. Ask before deleting them.
 - Windows may not show the freed 71 GB until Docker's virtual disk is compacted.
 - Work from the test runs is in `%LOCALAPPDATA%\Temp\opencode-e2e`. It can be deleted.
@@ -86,6 +87,5 @@ Nothing is required. In order of use:
    docker compose --env-file models/qwen4.env up -d --wait
    curl http://localhost:8000/v1/models
    ```
-3. To use the model in every project, follow "Local model" in `README.md`.
-4. On a second PC: clone, start the server, then run `python e2e/run.py -t 1`. Expect 12/12 in about 4 minutes.
-5. Only if asked: pin the model revision, or try MiMo V2.6 Distill 9B if Qwen4 needs too much memory.
+3. On a second PC: clone, start the server, then run `python e2e/run.py -t 1`. Expect 12/12 in about 4 minutes.
+4. Only if asked: try MiMo V2.6 Distill 9B if Qwen4 needs too much memory.
