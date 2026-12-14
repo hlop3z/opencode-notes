@@ -1,0 +1,46 @@
+# Local model server for OpenCode (OpenAI-compatible API on port 8000).
+#
+#   docker compose --env-file models/qwen4.env up -d --wait
+#
+# To try another model, add a file to models/ and run the same command with it.
+# One model runs at a time: each nearly fills a 24 GB GPU. The file also picks
+# the server program, vLLM or llama.cpp.
+name: opencode-models
+
+services:
+  model:
+    image: ${IMAGE:?choose a model, e.g. --env-file models/qwen4.env}
+    container_name: opencode-model
+    restart: "no"
+    ports:
+      # Loopback only: the API has no password.
+      - "127.0.0.1:${PORT:-8000}:8000"
+    volumes:
+      - models:/models
+    environment:
+      HF_HOME: /models
+      HF_TOKEN: ${HF_TOKEN:-}
+      # Keep vLLM's compiled kernels too, so later starts are faster.
+      VLLM_CACHE_ROOT: /models/vllm-cache
+    ipc: host
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    entrypoint: ${SERVER}
+    command: ${OPTIONS}
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      # The first start may download up to 30 GB.
+      start_period: 60m
+
+volumes:
+  models:
+    name: opencode-models
+    # Created on first use; survives "docker compose down".
