@@ -1,6 +1,6 @@
 # Handoff
 
-State on 2026-12-14. The work is finished and committed on the branch `local-model-setup`, which has **not been pushed or merged**. Nothing is half done.
+State on 2026-12-14. The work is finished and merged into `main`. Nothing is half done.
 
 ## What this is
 
@@ -80,7 +80,7 @@ Not validated: a first start with an empty volume (the 30 GB download through th
 
 Nothing is required. In order of use:
 
-1. Review the branch with `git log -p main..local-model-setup`, then merge or push it. The user hasn't asked for either yet.
+1. Pull `main`. The work was merged from the branch `local-model-setup`.
 2. Start the server if needed and check that it answers:
    ```sh
    docker compose --env-file models/qwen4.env up -d --wait
