@@ -1,0 +1,91 @@
+# Handoff
+
+State on 2026-12-14. The work is finished and committed on the branch `local-model-setup`, which has **not been pushed or merged**. Nothing is half done.
+
+## What this is
+
+A portable Docker setup that runs an open model locally for OpenCode, plus tests that compare models on real coding work. **Qwen4 35B A3B won** and is the only model kept. The user accepted that result and ended testing, so don't restart the comparison unless asked.
+
+## Completed
+
+| Files | What they do |
+| --- | --- |
+| `docker-compose.yml`, `models/qwen4.env` | The model server, on `localhost:8000` |
+| `opencode.json`, `coder.md` | OpenCode's model, limits, tools and working instructions |
+| `e2e/` | Four coding tasks with hidden tests and reference solutions |
+| `FINDINGS.md` | Every result, fix and failed attempt. Read this before trying another model |
+| `README.md` | How to start, use and test the model |
+
+Four downloads were deleted (71 GB): two builds each of Gemma 4 26B and Qwen3.6 27B. Their settings are in `FINDINGS.md` under "Removed models".
+
+## Decisions
+
+- **llama.cpp instead of vLLM for Qwen4.** The vLLM builds found were too large for 24 GB, and vLLM 0.25.0 doesn't list the model. The user was fine with either: results matter most.
+- **One Compose service, one file per model.** The file in `models/` sets `IMAGE`, `SERVER` and `OPTIONS`, so another model needs a new file and an entry in `opencode.json`, not a new service.
+- **11 GiB of the model stays on disk** (`--load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU`). Without this it doesn't fit.
+- **Thinking is limited to 8,192 tokens.** Qwen3.6 without a limit could spend a whole reply thinking.
+- **`coder.md` replaces OpenCode's long default prompt, and skills are denied.** This frees about 6,000 tokens of context.
+- **The `filesystem` server's tools are hidden.** They duplicate OpenCode's own with different argument names, which caused 19 of 24 failed tool calls in one run.
+- **The port is open to this PC only**, because the API has no password.
+
+## Configuration and dependencies
+
+| Part | Value |
+| --- | --- |
+| Model | `unsloth/Qwen4-35B-A3B-GGUF:UD-IQ4_XS`, revision `3260a77d6f04ad2a5b227b1915b6a1d148140fad` |
+| Server | llama.cpp build 13258, image pinned by digest |
+| Context | Server 131072; OpenCode 126976, with 32768 for the reply. Keep OpenCode's lower than the server's |
+| Downloads | Docker volume `opencode-models`, 30 GB |
+| Tested with | OpenCode 1.17.20, Docker 29.5.2, Compose 5.1.3, Python 3.14.5 (standard library only), Windows 11 |
+| Hardware | RTX 4090 24 GB, 32 GB RAM |
+
+`--alias` in `models/qwen4.env` must match the model name in `opencode.json`.
+
+## Validation
+
+| Check | Result |
+| --- | --- |
+| Four tasks, three full runs | 3 of 4 solved each time |
+| Billing task on the final configuration | Pass, 12/12 in 235 s |
+| `python e2e/run.py --self-test` | Pass, in this repo and in a fresh clone |
+| Compose setup from a fresh clone | Valid and identical to this repo's |
+| `opencode.json` used from another folder through `OPENCODE_CONFIG` | Pass, on a small file task |
+
+Failures in the full runs:
+
+- **Run 1, job runner 9/11:** a second cancel interrupts cleanup, and jobs can start in the wrong order.
+- **Run 2, language 10/11:** a lambda passed to a Python function can't be called.
+- **Run 3, job runner 10/11:** wrong start order again.
+
+Not validated: a first start with an empty volume (the 30 GB download through this setup), a second PC, Linux, and the full four tasks since `opencode.json` was trimmed to one model. Qwen4's own entry didn't change.
+
+## Known issues and risks
+
+- **Qwen4 claims success when bugs remain.** Its own tests passed in runs that failed the hidden ones. Review its work, above all concurrent code.
+- **Memory is tight.** About 1 GB of GPU memory stays free. Windows ran low once and the test jobs were stopped. Close Chrome and ComfyUI first, or lower `-c` in `models/qwen4.env` and `context` in `opencode.json` together.
+- **The model download is not pinned.** The image is, but `-hf` takes the newest upload. If results change on another PC, compare the revision with the one above.
+- **The server doesn't start by itself** after a reboot.
+- **Compose warns that the volume wasn't created by it.** Harmless, but `docker compose down -v` may delete the download.
+- **Scores are from a few runs** and vary. Qwen3.6 and Gemma were tested less evenly; see "Not tested" in `FINDINGS.md`.
+
+## Outside this repo, unchanged
+
+- `~/.config/opencode/opencode.jsonc` still points to Ollama, which is no longer installed.
+- `OPENCODE_CONFIG` is not set permanently, so other projects don't use this model yet.
+- The vLLM images `vllm/vllm-openai:latest` (28 GB) and `:gemma4-unified-cu129` (36 GB) belong to the user. This setup doesn't need them. Ask before deleting them.
+- Windows may not show the freed 71 GB until Docker's virtual disk is compacted.
+- Work from the test runs is in `%LOCALAPPDATA%\Temp\opencode-e2e`. It can be deleted.
+
+## Next steps
+
+Nothing is required. In order of use:
+
+1. Review the branch with `git log -p main..local-model-setup`, then merge or push it. The user hasn't asked for either yet.
+2. Start the server if needed and check that it answers:
+   ```sh
+   docker compose --env-file models/qwen4.env up -d --wait
+   curl http://localhost:8000/v1/models
+   ```
+3. To use the model in every project, follow "Local model" in `README.md`.
+4. On a second PC: clone, start the server, then run `python e2e/run.py -t 1`. Expect 12/12 in about 4 minutes.
+5. Only if asked: pin the model revision, or try MiMo V2.6 Distill 9B if Qwen4 needs too much memory.
