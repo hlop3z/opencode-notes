@@ -17,6 +17,7 @@ services:
       - "127.0.0.1:${PORT:-8000}:8000"
     volumes:
       - models:/models
+      - ./models/start-llama.sh:/start-llama.sh:ro
     environment:
       HF_HOME: /models
       HF_TOKEN: ${HF_TOKEN:-}

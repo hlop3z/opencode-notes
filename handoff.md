@@ -10,7 +10,7 @@ A portable Docker setup that runs an open model locally for OpenCode, plus tests
 
 | Files | What they do |
 | --- | --- |
-| `docker-compose.yml`, `models/qwen4.env` | The model server, on `localhost:8000` |
+| `docker-compose.yml`, `models/qwen4.env`, `models/start-llama.sh` | The model server, on `localhost:8000` |
 | `opencode.json`, `coder.md` | OpenCode's model, limits, tools and working instructions |
 | `e2e/` | Four coding tasks with hidden tests and reference solutions |
 | `FINDINGS.md` | Every result, fix and failed attempt. Read this before trying another model |
@@ -22,6 +22,7 @@ Four downloads were deleted (71 GB): two builds each of Gemma 4 26B and Qwen3.6 
 
 - **llama.cpp instead of vLLM for Qwen4.** The vLLM builds found were too large for 24 GB, and vLLM 0.25.0 doesn't list the model. The user was fine with either: results matter most.
 - **One Compose service, one file per model.** The file in `models/` sets `IMAGE`, `SERVER` and `OPTIONS`, so another model needs a new file and an entry in `opencode.json`, not a new service.
+- **The model is pinned, and downloaded only if missing.** `REVISION` in `models/qwen4.env` sets the exact upload. `models/start-llama.sh` drops the download link once every part is on disk, because with the link llama.cpp checks Hugging Face at each start and may download the same 30 GB again.
 - **11 GiB of the model stays on disk** (`--load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU`). Without this it doesn't fit.
 - **Thinking is limited to 8,192 tokens.** Qwen3.6 without a limit could spend a whole reply thinking.
 - **`coder.md` replaces OpenCode's long default prompt, and skills are denied.** This frees about 6,000 tokens of context.
@@ -47,7 +48,7 @@ Four downloads were deleted (71 GB): two builds each of Gemma 4 26B and Qwen3.6 
 | --- | --- |
 | Four tasks, three full runs | 3 of 4 solved each time |
 | Billing task on the final configuration | Pass, 12/12 in 235 s; with the pinned model, 12/12 in 254 s |
-| Pinned download into an empty volume | Pass, with a tiny split model, not the real one |
+| First download, start without internet, missing part | Pass, with a tiny split model, not the real one |
 | `python e2e/run.py --self-test` | Pass, in this repo and in a fresh clone |
 | Compose setup from a fresh clone | Valid and identical to this repo's |
 | `opencode.json` used from another folder through `OPENCODE_CONFIG` | Pass, on a small file task |
@@ -64,7 +65,6 @@ Not validated: a first start with an empty volume (the 30 GB download through th
 
 - **Qwen4 claims success when bugs remain.** Its own tests passed in runs that failed the hidden ones. Review its work, above all concurrent code.
 - **Memory is tight.** About 1 GB of GPU memory stays free. Windows ran low once and the test jobs were stopped. Close Chrome and ComfyUI first, or lower `-c` in `models/qwen4.env` and `context` in `opencode.json` together.
-- **The server checks its files against Hugging Face at each start.** The model is pinned by `REVISION` in `models/qwen4.env`, so the content can't change. But if a `.etag` file next to the model is missing or Hugging Face reports a different value, the same 30 GB downloads again.
 - **The server doesn't start by itself** after a reboot.
 - **Compose warns that the volume wasn't created by it.** Harmless, but `docker compose down -v` may delete the download.
 - **Scores are from a few runs** and vary. Qwen3.6 and Gemma were tested less evenly; see "Not tested" in `FINDINGS.md`.
