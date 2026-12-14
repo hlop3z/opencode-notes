@@ -1,0 +1,1 @@
+Implement the expression language described in SPEC.md, in a single file expr.py using only the Python standard library. Do not use eval, exec or the ast module. Write your own tests in test_expr.py with unittest, and run them until they pass.

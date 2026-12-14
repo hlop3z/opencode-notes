@@ -1,0 +1,1 @@
+jobs.py is a first draft of an async job runner, and it's wrong in several ways. Its docstring is the specification. Rewrite the implementation so it follows the docstring exactly, keeping the public names. Add tests in test_jobs.py using unittest, and run them until they pass.
