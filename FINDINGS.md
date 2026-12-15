@@ -8,11 +8,11 @@ Tested on 2026-12-14 with OpenCode 1.17.20, then once more with OpenCode 2.5.1. 
 
 **Use Qwen4 35B A3B** (Unsloth UD-IQ4_XS, on llama.cpp). It is the only model kept and the default in `opencode.json`.
 
-| Model       | Tasks solved                               | Writes             |
-| ----------- | ------------------------------------------ | ------------------ |
+| Model       | Tasks solved                                                      | Writes             |
+| ----------- | ----------------------------------------------------------------- | ------------------ |
 | **Qwen4**   | **3 of 4 in each of three runs; 4 of 4 in one run on OpenCode 2** | about 114 tokens/s |
-| Gemma 4 26B | 1 of 4 at best, in four runs               |                    |
-| Qwen3.6 27B | 1 of 2; failed the language task both times | 30 to 40 tokens/s  |
+| Gemma 4 26B | 1 of 4 at best, in four runs                                      |                    |
+| Qwen3.6 27B | 1 of 2; failed the language task both times                       | 30 to 40 tokens/s  |
 
 - **Good for:** everyday fixes, features and large repetitive changes. It solved billing and migration every time.
 - **Review closely:** code that runs things in parallel (job runner solved 1 of 3 times), and any claim that everything works. Its own tests passed in runs that still had bugs.
@@ -45,18 +45,18 @@ Only one model fits at a time. Close ComfyUI and anything else that uses the GPU
 
 ## Results: full tasks
 
-| Run       | Setup                                            | 1     | 2        | 3           | 4       | Solved |
-| --------- | ------------------------------------------------ | ----- | -------- | ----------- | ------- | ------ |
-| Gemma 1   | Thinking off, all tools, 64K context, 15 min     | 11/12 | 0/11     | 3/11        | 2/3     | 0      |
-| Gemma 2   | Thinking on, duplicate file tools hidden, 15 min | 12/12 | 0/11     | 3/11        | 1/3     | 1      |
-| Gemma 3   | 128K context, 32K replies, 30 min                | 12/12 | 1/11     | 9/11        | 2/3 (a) | 1      |
-| Gemma 4   | `coder.md`, skills hidden                        | 12/12 | 0/11     | 9/11        | 2/3 (b) | 1      |
-| Qwen3.6 1 | Intel build, 54K context, thinking limit, 30 min | 12/12 | 5/11 (c) | stopped (d) | not run | 1 of 2 |
-| **Qwen4 1** | llama.cpp, 128K context, thinking limit, 30 min | 12/12 | 11/11 | 9/11 (e) | 3/3 | **3** |
-| **Qwen4 2** | Same | 12/12 | 10/11 (f) | 11/11 | 3/3 | **3** |
-| **Qwen4 3** | Same | 12/12 | 11/11 | 10/11 (g) | 3/3 | **3** |
-| Qwen3.6 2 | 64K context, 30 min | not run | 0/11 (h) | stopped (i) | not run | 0 of 1 |
-| **Qwen4 4** | **OpenCode 2.5.1**, same model and limits | 12/12 | 11/11 | 11/11 | 3/3 | **4** |
+| Run         | Setup                                            | 1       | 2         | 3           | 4       | Solved |
+| ----------- | ------------------------------------------------ | ------- | --------- | ----------- | ------- | ------ |
+| Gemma 1     | Thinking off, all tools, 64K context, 15 min     | 11/12   | 0/11      | 3/11        | 2/3     | 0      |
+| Gemma 2     | Thinking on, duplicate file tools hidden, 15 min | 12/12   | 0/11      | 3/11        | 1/3     | 1      |
+| Gemma 3     | 128K context, 32K replies, 30 min                | 12/12   | 1/11      | 9/11        | 2/3 (a) | 1      |
+| Gemma 4     | `coder.md`, skills hidden                        | 12/12   | 0/11      | 9/11        | 2/3 (b) | 1      |
+| Qwen3.6 1   | Intel build, 54K context, thinking limit, 30 min | 12/12   | 5/11 (c)  | stopped (d) | not run | 1 of 2 |
+| **Qwen4 1** | llama.cpp, 128K context, thinking limit, 30 min  | 12/12   | 11/11     | 9/11 (e)    | 3/3     | **3**  |
+| **Qwen4 2** | Same                                             | 12/12   | 10/11 (f) | 11/11       | 3/3     | **3**  |
+| **Qwen4 3** | Same                                             | 12/12   | 11/11     | 10/11 (g)   | 3/3     | **3**  |
+| Qwen3.6 2   | 64K context, 30 min                              | not run | 0/11 (h)  | stopped (i) | not run | 0 of 1 |
+| **Qwen4 4** | **OpenCode 2.5.1**, same model and limits        | 12/12   | 11/11     | 11/11       | 3/3     | **4**  |
 
 - (a) The test runner ended this one after 22 seconds because of a permission prompt. Fixed since.
 - (b) It went through the whole job and removed the old module, but at least one report returned the wrong result.
@@ -77,12 +77,12 @@ Only one model fits at a time. Close ComfyUI and anything else that uses the GPU
 
 The same spec as task 2, answered in one reply. This separates the model from the tool setup.
 
-| Model                                        | Complete files | Hidden tests passed |
-| -------------------------------------------- | -------------- | ------------------- |
-| Gemma (`cyankiwi` QAT AWQ)                   | 6 of 8         | 0 to 2 of 11        |
-| Gemma (Red Hat NVFP4)                        | not tested     |                     |
-| Qwen3.6 (Intel AutoRound), no thinking limit | 1 of 3         | 4 of 11             |
-| Qwen4 (Unsloth UD-IQ4_XS), 8192 thinking limit | 4 of 4 | 0, 1, 5 and 7 of 11 |
+| Model                                          | Complete files | Hidden tests passed |
+| ---------------------------------------------- | -------------- | ------------------- |
+| Gemma (`cyankiwi` QAT AWQ)                     | 6 of 8         | 0 to 2 of 11        |
+| Gemma (Red Hat NVFP4)                          | not tested     |                     |
+| Qwen3.6 (Intel AutoRound), no thinking limit   | 1 of 3         | 4 of 11             |
+| Qwen4 (Unsloth UD-IQ4_XS), 8192 thinking limit | 4 of 4         | 0, 1, 5 and 7 of 11 |
 
 Qwen4 scored 11/11 on the same spec when it could run and fix its code in OpenCode. Being able to test matters more than the first draft, so a low score in this table doesn't prove that a model is damaged.
 
@@ -103,14 +103,14 @@ Gemma's failures are real: most files can't evaluate `1 + 2 * 3`, and one calls 
 
 ### Qwen3.6 27B memory, with a 92% GPU limit
 
-| Build and setup                                         | Left for context | Largest context |
-| ------------------------------------------------------- | ---------------- | --------------- |
-| `cyankiwi` AWQ, defaults                                | 0.24 GiB         | doesn't start   |
-| `cyankiwi` AWQ, small batches                           | 0.28 GiB         | doesn't start   |
-| `cyankiwi` AWQ, no compilation or graphs                | 2.32 GiB         | about 32K       |
-| Intel AutoRound, no compilation or graphs               | 3.82 to 3.92 GiB | 57K to 58K      |
-| Intel AutoRound, no compilation, graphs on              | 3.74 GiB         | set to 54K      |
-| **Same, with Chrome closed (last used)**                | 4.47 GiB         | set to 64K      |
+| Build and setup                            | Left for context | Largest context |
+| ------------------------------------------ | ---------------- | --------------- |
+| `cyankiwi` AWQ, defaults                   | 0.24 GiB         | doesn't start   |
+| `cyankiwi` AWQ, small batches              | 0.28 GiB         | doesn't start   |
+| `cyankiwi` AWQ, no compilation or graphs   | 2.32 GiB         | about 32K       |
+| Intel AutoRound, no compilation or graphs  | 3.82 to 3.92 GiB | 57K to 58K      |
+| Intel AutoRound, no compilation, graphs on | 3.74 GiB         | set to 54K      |
+| **Same, with Chrome closed (last used)**   | 4.47 GiB         | set to 64K      |
 
 In its last run the server had 64,000 tokens and OpenCode was told 58,880, so that it would summarise before the server refused a request. 16K of that was kept for the reply, which left about 42K. With Chrome open only about 55K fits.
 
@@ -138,12 +138,12 @@ It starts in about 30 seconds once downloaded: `docker compose --env-file models
 
 Read by Claude, who also wrote the reference solutions. The table covers run 1; for runs 2 and 3 only the failed tasks were looked at.
 
-| Task | Verdict |
-| --- | --- |
-| Billing | On par. Correct, exact integer arithmetic, 31 tests |
-| Language | Correct, but 688 lines against 247. Clear and conventional. It catches `BaseException`, which would also swallow Ctrl+C |
-| Job runner | Cleanly organised, but has two real bugs |
-| Migration | Passed, including the traps where reports differ. It says it recorded the old behaviour in a test first. Judged by its tests, not read line by line |
+| Task       | Verdict                                                                                                                                             |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Billing    | On par. Correct, exact integer arithmetic, 31 tests                                                                                                 |
+| Language   | Correct, but 688 lines against 247. Clear and conventional. It catches `BaseException`, which would also swallow Ctrl+C                             |
+| Job runner | Cleanly organised, but has two real bugs                                                                                                            |
+| Migration  | Passed, including the traps where reports differ. It says it recorded the old behaviour in a test first. Judged by its tests, not read line by line |
 
 The two job runner bugs:
 

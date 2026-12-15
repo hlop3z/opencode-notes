@@ -6,10 +6,10 @@ Checked on 2026-12-14 with OpenCode 2.5.1, llama.cpp build 13258, Claude Code 2.
 
 Every feature has a label:
 
-| Label | Meaning |
-| --- | --- |
-| **Tested** | Run on this PC with this setup, and it worked |
-| **Supported** | Documented for the installed versions, but not run here |
+| Label          | Meaning                                                        |
+| -------------- | -------------------------------------------------------------- |
+| **Tested**     | Run on this PC with this setup, and it worked                  |
+| **Supported**  | Documented for the installed versions, but not run here        |
 | **Needs work** | Needs a config change, a script or code that doesn't exist yet |
 
 ## Contents
@@ -28,13 +28,13 @@ Every feature has a label:
 
 ## 1. What you have
 
-| Part | What it gives you |
-| --- | --- |
-| Model server (`docker-compose.yml`, `models/`) | Qwen4 on `http://localhost:8000`, about 110 to 130 tokens/s, 128K context, one request at a time. Speaks the OpenAI and Anthropic APIs. Text only. |
-| `opencode.json` | Makes Qwen OpenCode's default model, with its limits, sampling and thinking settings. Hides duplicate tools, denies skills, asks before leaving the project, turns on `todowrite`. |
-| `coder.md` | Qwen's working method: read everything, list the rules, write early, test against the rules, never claim untested success. |
-| `e2e/` | Four real tasks with hidden tests. Shows in about 35 minutes whether a change to the model, settings or OpenCode made things better or worse. |
-| `FINDINGS.md` | Every result, fix and dead end so far. |
+| Part                                           | What it gives you                                                                                                                                                                  |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Model server (`docker-compose.yml`, `models/`) | Qwen4 on `http://localhost:8000`, about 110 to 130 tokens/s, 128K context, one request at a time. Speaks the OpenAI and Anthropic APIs. Text only.                                 |
+| `opencode.json`                                | Makes Qwen OpenCode's default model, with its limits, sampling and thinking settings. Hides duplicate tools, denies skills, asks before leaving the project, turns on `todowrite`. |
+| `coder.md`                                     | Qwen's working method: read everything, list the rules, write early, test against the rules, never claim untested success.                                                         |
+| `e2e/`                                         | Four real tasks with hidden tests. Shows in about 35 minutes whether a change to the model, settings or OpenCode made things better or worse.                                      |
+| `FINDINGS.md`                                  | Every result, fix and dead end so far.                                                                                                                                             |
 
 What the tests show (`FINDINGS.md`):
 
@@ -64,18 +64,18 @@ Close Chrome and ComfyUI first: the model takes about 23 of the 24 GB of GPU mem
 
 From the OpenCode 2 docs. The leader key is Ctrl+X.
 
-| Do this | To |
-| --- | --- |
-| `@src/file.py` or `@src/file.py#20-45` | Attach a file or a line range |
-| `!git status` | Run a shell command; the output stays in the session |
-| Enter while it works | Steer the running task |
-| Ctrl+X, then Enter | Queue a prompt for after the current one |
-| `/undo`, `/redo` | Revert the last prompt and its file changes, or restore them |
-| `/btw why did step 2 fail?` | Ask a side question that doesn't enter the conversation |
-| Shift+Tab or `/agents` | Switch agent, for example to `plan`, which can't edit files |
-| `/sessions`, Ctrl+O | Return to earlier sessions and projects |
-| Ctrl+Tab | Move between session tabs |
-| `/automation` | Manage scheduled jobs (section 2.9) |
+| Do this                                | To                                                           |
+| -------------------------------------- | ------------------------------------------------------------ |
+| `@src/file.py` or `@src/file.py#20-45` | Attach a file or a line range                                |
+| `!git status`                          | Run a shell command; the output stays in the session         |
+| Enter while it works                   | Steer the running task                                       |
+| Ctrl+X, then Enter                     | Queue a prompt for after the current one                     |
+| `/undo`, `/redo`                       | Revert the last prompt and its file changes, or restore them |
+| `/btw why did step 2 fail?`            | Ask a side question that doesn't enter the conversation      |
+| Shift+Tab or `/agents`                 | Switch agent, for example to `plan`, which can't edit files  |
+| `/sessions`, Ctrl+O                    | Return to earlier sessions and projects                      |
+| Ctrl+Tab                               | Move between session tabs                                    |
+| `/automation`                          | Manage scheduled jobs (section 2.9)                          |
 
 Undo and redo need the project to be a Git repository.
 
@@ -87,15 +87,15 @@ Undo and redo need the project to be a Git repository.
 opencode run --standalone --archived --format json "Fix the failing test in tests/test_cart.py"
 ```
 
-| Flag | Why |
-| --- | --- |
-| `--standalone` | A private server for this run, so environment settings such as `OPENCODE_CONFIG_CONTENT` apply. The shared service would ignore them. |
-| `--archived` | Keeps scripted sessions out of your session list. They still exist in `opencode session list`. |
-| `--format json` | One JSON event per line: `step_start`, `tool_use`, `text`, `step_finish` (with token counts), `error`. `e2e/run.py` shows how to read them. |
-| `--agent reviewer` | Use a specific agent and its permissions (tested, section 2.4). |
-| `--file a.py --file b.py` | Attach files. **Supported** |
-| `--continue`, `--session ses_…` | Continue a conversation, for example after a review. **Supported** |
-| `--worktree` | Work in a new Git worktree so your checkout stays untouched (tested, section 2.10). |
+| Flag                            | Why                                                                                                                                         |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--standalone`                  | A private server for this run, so environment settings such as `OPENCODE_CONFIG_CONTENT` apply. The shared service would ignore them.       |
+| `--archived`                    | Keeps scripted sessions out of your session list. They still exist in `opencode session list`.                                              |
+| `--format json`                 | One JSON event per line: `step_start`, `tool_use`, `text`, `step_finish` (with token counts), `error`. `e2e/run.py` shows how to read them. |
+| `--agent reviewer`              | Use a specific agent and its permissions (tested, section 2.4).                                                                             |
+| `--file a.py --file b.py`       | Attach files. **Supported**                                                                                                                 |
+| `--continue`, `--session ses_…` | Continue a conversation, for example after a review. **Supported**                                                                          |
+| `--worktree`                    | Work in a new Git worktree so your checkout stays untouched (tested, section 2.10).                                                         |
 
 The message can also come from standard input: `cat task.md | opencode run …` (this is what `e2e/run.py` does).
 
@@ -126,6 +126,7 @@ permissions:
   - { action: shell, resource: "git diff *", effect: allow }
   - { action: shell, resource: "git log *", effect: allow }
 ---
+
 Review code. Report real bugs first, each with file, line and a failing example. Don't edit files.
 ```
 
@@ -147,6 +148,7 @@ A command is a saved prompt for the UI. Put it in `.opencode/commands/<name>.md`
 description: Review uncommitted changes
 agent: reviewer
 ---
+
 Review this diff. $ARGUMENTS
 
 !`git diff`
@@ -170,8 +172,8 @@ Good things to put there for Qwen: the exact test command, what "done" means, fi
     { "action": "shell", "resource": "git push *", "effect": "deny" },
     { "action": "shell", "resource": "git commit *", "effect": "ask" },
     { "action": "edit", "resource": "state/*", "effect": "deny" },
-    { "action": "read", "resource": "*.env", "effect": "deny" }
-  ]
+    { "action": "read", "resource": "*.env", "effect": "deny" },
+  ],
 }
 ```
 
@@ -222,29 +224,29 @@ cd ../myproj-qwen && opencode run --standalone "Fix the cart total bug"
 
 Seven servers connect from `~/.opencode/opencode.json`. In OpenCode 2 they sit behind one `execute` tool ("Code Mode"): the model searches for a tool, then calls it from a short script. That keeps about 50 tool definitions out of every request.
 
-| Server | Good for | Reaches the internet |
-| --- | --- | --- |
-| `context7` | Current library docs, so Qwen doesn't rely on old training data | Yes |
-| `fetch` | Reading one web page | Yes |
-| `playwright` | Driving a browser: test a web UI, take screenshots | Yes, if pages are remote |
-| `git` | Git operations as tools | No |
-| `memory` | A small knowledge graph that lasts across sessions | No |
-| `sequential-thinking` | Step-by-step reasoning scaffold | No |
-| `filesystem` | Nothing: duplicates OpenCode's own tools, denied in `opencode.json` | No |
+| Server                | Good for                                                            | Reaches the internet     |
+| --------------------- | ------------------------------------------------------------------- | ------------------------ |
+| `context7`            | Current library docs, so Qwen doesn't rely on old training data     | Yes                      |
+| `fetch`               | Reading one web page                                                | Yes                      |
+| `playwright`          | Driving a browser: test a web UI, take screenshots                  | Yes, if pages are remote |
+| `git`                 | Git operations as tools                                             | No                       |
+| `memory`              | A small knowledge graph that lasts across sessions                  | No                       |
+| `sequential-thinking` | Step-by-step reasoning scaffold                                     | No                       |
+| `filesystem`          | Nothing: duplicates OpenCode's own tools, denied in `opencode.json` | No                       |
 
 Add a server with `opencode mcp add <name> -- <command>`. Check them with `opencode mcp list`, without `--standalone`, which can say "No MCP servers configured" before servers have connected.
 
 ### 2.12 Checking what's going on
 
-| Command | Shows |
-| --- | --- |
-| `opencode debug config` | Every config file loaded, in order of precedence |
-| `opencode debug agents` | Each agent's prompt and final permissions |
-| `opencode mcp list` | Tool server status |
-| `opencode service status` | The background service address (Windows: port 28894) |
-| `opencode stats` | Usage over time |
-| `curl localhost:8000/slots` | Whether the model is busy right now |
-| `opencode debug paths log` | Where the logs are |
+| Command                     | Shows                                                |
+| --------------------------- | ---------------------------------------------------- |
+| `opencode debug config`     | Every config file loaded, in order of precedence     |
+| `opencode debug agents`     | Each agent's prompt and final permissions            |
+| `opencode mcp list`         | Tool server status                                   |
+| `opencode service status`   | The background service address (Windows: port 28894) |
+| `opencode stats`            | Usage over time                                      |
+| `curl localhost:8000/slots` | Whether the model is busy right now                  |
+| `opencode debug paths log`  | Where the logs are                                   |
 
 ---
 
@@ -252,12 +254,12 @@ Add a server with `opencode mcp add <name> -- <command>`. Check them with `openc
 
 ### Proven by the tests
 
-| Kind of work | Evidence | How to ask |
-| --- | --- | --- |
-| Bug fixing | 4 of 4 runs | Give the failing behaviour and the test command |
-| Building from a spec | 3 of 4 runs; its parser was 688 lines against Claude's 247 | Put the spec in a file; tell it to write tests per rule |
-| Changes across many similar files | 4 of 4 runs, 40 modules with traps | Say "look at every file first: they differ" (already in `coder.md`) |
-| Async, concurrency, cancellation | 2 of 4 runs | Use it for a first draft, then review closely or write the tests yourself |
+| Kind of work                      | Evidence                                                   | How to ask                                                                |
+| --------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Bug fixing                        | 4 of 4 runs                                                | Give the failing behaviour and the test command                           |
+| Building from a spec              | 3 of 4 runs; its parser was 688 lines against Claude's 247 | Put the spec in a file; tell it to write tests per rule                   |
+| Changes across many similar files | 4 of 4 runs, 40 modules with traps                         | Say "look at every file first: they differ" (already in `coder.md`)       |
+| Async, concurrency, cancellation  | 2 of 4 runs                                                | Use it for a first draft, then review closely or write the tests yourself |
 
 ### Everyday development
 
@@ -281,13 +283,13 @@ Add a server with `opencode mcp add <name> -- <command>`. Check them with `openc
 
 ### Your projects
 
-| Project | Where Qwen fits | Status |
-| --- | --- | --- |
-| `ytb` (HCM uploader) | Drafting titles, descriptions and Spanish versions for new collections; extending `scripts/classify.py` to `reggaeton_v1` or `corridos_tumbados_v1`; drafting replies to comments | **Needs work**: prompts and a check step. `hcm` stays the only thing that publishes. |
-| `music-maker` | Its planner already accepts any `complete(prompt, schema)` function; one pointing at `localhost:8000` with `json_schema` would use Qwen | **Needs work**: a small adapter |
-| `taskd` | Can run `opencode run` on a schedule, if you want those jobs in taskd's history | **Supported** (shell tasks); OpenCode's own automations do the same without it |
-| `ai-appraise` | Also serves on port 8000 by default. Run one of them on another port (`PORT=8001` for the model, plus `baseURL` in `opencode.json`) | Conflict to avoid |
-| ComfyUI, `music-to-visualizer` renders | Compete for the GPU. Stop the model first: `docker compose --env-file models/qwen4.env down` | Conflict to avoid |
+| Project                                | Where Qwen fits                                                                                                                                                                   | Status                                                                               |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `ytb` (HCM uploader)                   | Drafting titles, descriptions and Spanish versions for new collections; extending `scripts/classify.py` to `reggaeton_v1` or `corridos_tumbados_v1`; drafting replies to comments | **Needs work**: prompts and a check step. `hcm` stays the only thing that publishes. |
+| `music-maker`                          | Its planner already accepts any `complete(prompt, schema)` function; one pointing at `localhost:8000` with `json_schema` would use Qwen                                           | **Needs work**: a small adapter                                                      |
+| `taskd`                                | Can run `opencode run` on a schedule, if you want those jobs in taskd's history                                                                                                   | **Supported** (shell tasks); OpenCode's own automations do the same without it       |
+| `ai-appraise`                          | Also serves on port 8000 by default. Run one of them on another port (`PORT=8001` for the model, plus `baseURL` in `opencode.json`)                                               | Conflict to avoid                                                                    |
+| ComfyUI, `music-to-visualizer` renders | Compete for the GPU. Stop the model first: `docker compose --env-file models/qwen4.env down`                                                                                      | Conflict to avoid                                                                    |
 
 ---
 
@@ -295,13 +297,13 @@ Add a server with `opencode mcp add <name> -- <command>`. Check them with `openc
 
 ### 4.1 Who does what
 
-| Claude | Qwen through OpenCode |
-| --- | --- |
+| Claude                                   | Qwen through OpenCode             |
+| ---------------------------------------- | --------------------------------- |
 | Deciding what to build, writing the spec | Doing the work the spec describes |
-| Writing the tests that decide "done" | Making those tests pass |
-| Concurrency, security, anything subtle | Bug fixes, features, bulk changes |
-| Reviewing the result | Long, repetitive or private work |
-| Uses your Claude plan | Free to run, stays on this PC |
+| Writing the tests that decide "done"     | Making those tests pass           |
+| Concurrency, security, anything subtle   | Bug fixes, features, bulk changes |
+| Reviewing the result                     | Long, repetitive or private work  |
+| Uses your Claude plan                    | Free to run, stays on this PC     |
 
 Rule: the side that does the work doesn't judge it. Qwen's own "all tests pass" has been wrong several times (`FINDINGS.md`).
 
@@ -363,6 +365,7 @@ model: claude-agent/opus
 permissions:
   - { action: edit, resource: "*", effect: deny }
 ---
+
 Review the change. Report real bugs first, with a failing example for each.
 ```
 
@@ -392,16 +395,16 @@ For bulk text work, with no agent needed, Claude Code can write a script that se
 
 Only connections that add something:
 
-| Tool | What it adds | Status |
-| --- | --- | --- |
-| Claude Code | Planning, review, hard problems; can also run on Qwen | **Tested** (section 4) |
-| llama.cpp web chat | A plain chat page at `http://localhost:8000` for quick questions, no agent | **Tested** (page loads) |
-| OpenCode web and phone | `opencode pair` prints a link and QR code to steer sessions from a browser or the OpenCode app | **Supported** |
-| Zed and other ACP editors | Run OpenCode as the editor's agent with `opencode acp` | **Supported** |
-| OpenCode desktop app | Tabs, diffs and a built-in browser on Windows | **Supported** |
-| Any OpenAI-compatible client (Aider, Continue, Open WebUI, n8n) | Point it at `http://localhost:8000/v1`, model `qwen4-35b` | **Supported** (the API is tested, these clients aren't) |
-| `@opencode/client` (TypeScript) | Drive the OpenCode service from your own code: sessions, prompts, events | **Supported** |
-| GitHub Actions | GitHub's runners can't reach your PC's `localhost`; only a self-hosted runner on this PC could | **Needs work** |
+| Tool                                                            | What it adds                                                                                   | Status                                                  |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| Claude Code                                                     | Planning, review, hard problems; can also run on Qwen                                          | **Tested** (section 4)                                  |
+| llama.cpp web chat                                              | A plain chat page at `http://localhost:8000` for quick questions, no agent                     | **Tested** (page loads)                                 |
+| OpenCode web and phone                                          | `opencode pair` prints a link and QR code to steer sessions from a browser or the OpenCode app | **Supported**                                           |
+| Zed and other ACP editors                                       | Run OpenCode as the editor's agent with `opencode acp`                                         | **Supported**                                           |
+| OpenCode desktop app                                            | Tabs, diffs and a built-in browser on Windows                                                  | **Supported**                                           |
+| Any OpenAI-compatible client (Aider, Continue, Open WebUI, n8n) | Point it at `http://localhost:8000/v1`, model `qwen4-35b`                                      | **Supported** (the API is tested, these clients aren't) |
+| `@opencode/client` (TypeScript)                                 | Drive the OpenCode service from your own code: sessions, prompts, events                       | **Supported**                                           |
+| GitHub Actions                                                  | GitHub's runners can't reach your PC's `localhost`; only a self-hosted runner on this PC could | **Needs work**                                          |
 
 Not worth it: a second local model server (the GPU is full), or wiring Qwen into something that already works without it, like `hcm` uploads.
 
@@ -411,17 +414,17 @@ Not worth it: a second local model server (the GPU is full), or wiring Qwen into
 
 The model server works on its own. Everything here is **Tested** unless marked.
 
-| Endpoint | Use | Result |
-| --- | --- | --- |
-| `POST /v1/chat/completions` | OpenAI-style chat, tools, `json_schema` output | Works, 106 to 132 tokens/s |
-| `POST /v1/messages` | Anthropic-style chat, tool use | Works; returned a correct `tool_use` |
-| `POST /v1/messages/count_tokens` | Count tokens before sending | Works |
-| `POST /v1/responses` | OpenAI Responses API | Works |
-| `POST /tokenize` | Token counts | Works |
-| `GET /slots` | Whether a request is running | Works |
-| `GET /` | Web chat page | Works |
-| `POST /infill` | Code completion between prefix and suffix | Answers, but the output was wrong; don't rely on it |
-| `POST /v1/embeddings` | Embeddings | Off; would need `--embeddings` and a free slot |
+| Endpoint                         | Use                                            | Result                                              |
+| -------------------------------- | ---------------------------------------------- | --------------------------------------------------- |
+| `POST /v1/chat/completions`      | OpenAI-style chat, tools, `json_schema` output | Works, 106 to 132 tokens/s                          |
+| `POST /v1/messages`              | Anthropic-style chat, tool use                 | Works; returned a correct `tool_use`                |
+| `POST /v1/messages/count_tokens` | Count tokens before sending                    | Works                                               |
+| `POST /v1/responses`             | OpenAI Responses API                           | Works                                               |
+| `POST /tokenize`                 | Token counts                                   | Works                                               |
+| `GET /slots`                     | Whether a request is running                   | Works                                               |
+| `GET /`                          | Web chat page                                  | Works                                               |
+| `POST /infill`                   | Code completion between prefix and suffix      | Answers, but the output was wrong; don't rely on it |
+| `POST /v1/embeddings`            | Embeddings                                     | Off; would need `--embeddings` and a free slot      |
 
 Structured output, with thinking off for speed (2.7 s against 4.8 s with thinking):
 
@@ -479,9 +482,11 @@ All **Needs work** unless marked: none of these exist yet.
 cd ~/Documents/GitHub/<project>
 opencode
 ```
+
 ```text
 Tests fail with <error>. Find the cause, fix it, and run <test command>. Show me the failing test passing.
 ```
+
 Then review the diff, or, once the project has the reviewer agent from section 2.4: `opencode run --agent reviewer "Review the uncommitted changes"`.
 
 ### Build a feature from a spec
@@ -541,17 +546,17 @@ Compare with the tables in `FINDINGS.md`. One run isn't proof; repeat before con
 
 **Pitfalls seen while testing**
 
-| Problem | Fix |
-| --- | --- |
-| A tool server doesn't load | `command` must be one list: `["uvx", "mcp-server-fetch"]` |
-| `opencode mcp list --standalone` says none are configured | Run it without `--standalone`, or wait for the servers to connect |
-| Settings in `OPENCODE_CONFIG_CONTENT` ignored | Use `--standalone`; the shared service started with other settings |
-| A changed `OPENCODE_CONFIG` has no effect | `opencode service restart` |
-| `/command` or `/api/...` arrives as `C:/Program Files/Git/...` | `MSYS_NO_PATHCONV=1` in Git Bash, or PowerShell |
-| A slash command in `opencode run` does nothing | Commands are for the UI; use `--agent` and a full prompt |
-| A scripted run hangs | Deny instead of ask for scripted runs, and use `timeout` |
-| The model server won't start | Close Chrome and ComfyUI, or lower `-c` in `models/qwen4.env` and `limit.context` in `opencode.json` together |
-| Port 8000 already in use | `ai-appraise` uses it too; move one of them |
-| Qwen says it's done, but it isn't | Expected now and then; that's why the checks exist |
+| Problem                                                        | Fix                                                                                                           |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| A tool server doesn't load                                     | `command` must be one list: `["uvx", "mcp-server-fetch"]`                                                     |
+| `opencode mcp list --standalone` says none are configured      | Run it without `--standalone`, or wait for the servers to connect                                             |
+| Settings in `OPENCODE_CONFIG_CONTENT` ignored                  | Use `--standalone`; the shared service started with other settings                                            |
+| A changed `OPENCODE_CONFIG` has no effect                      | `opencode service restart`                                                                                    |
+| `/command` or `/api/...` arrives as `C:/Program Files/Git/...` | `MSYS_NO_PATHCONV=1` in Git Bash, or PowerShell                                                               |
+| A slash command in `opencode run` does nothing                 | Commands are for the UI; use `--agent` and a full prompt                                                      |
+| A scripted run hangs                                           | Deny instead of ask for scripted runs, and use `timeout`                                                      |
+| The model server won't start                                   | Close Chrome and ComfyUI, or lower `-c` in `models/qwen4.env` and `limit.context` in `opencode.json` together |
+| Port 8000 already in use                                       | `ai-appraise` uses it too; move one of them                                                                   |
+| Qwen says it's done, but it isn't                              | Expected now and then; that's why the checks exist                                                            |
 
 For the full history of what was tried, see `FINDINGS.md`. For the current state and next steps, see `handoff.md`.

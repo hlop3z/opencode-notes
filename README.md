@@ -21,10 +21,26 @@ These go in the global config, here `~/.opencode/opencode.json`, so every projec
     "servers": {
       "context7": { "type": "remote", "url": "https://mcp.context7.com/mcp" },
       "fetch": { "type": "local", "command": ["uvx", "mcp-server-fetch"] },
-      "playwright": { "type": "local", "command": ["npx", "-y", "playwright-mcp"] },
-      "memory": { "type": "local", "command": ["npx", "-y", "@modelcontextprotocol/server-memory"] },
-      "sequential-thinking": { "type": "local", "command": ["npx", "-y", "@modelcontextprotocol/server-sequential-thinking"] },
-      "filesystem": { "type": "local", "command": ["npx", "-y", "@modelcontextprotocol/server-filesystem", "."] },
+      "playwright": {
+        "type": "local",
+        "command": ["npx", "-y", "playwright-mcp"]
+      },
+      "memory": {
+        "type": "local",
+        "command": ["npx", "-y", "@modelcontextprotocol/server-memory"]
+      },
+      "sequential-thinking": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "@modelcontextprotocol/server-sequential-thinking"
+        ]
+      },
+      "filesystem": {
+        "type": "local",
+        "command": ["npx", "-y", "@modelcontextprotocol/server-filesystem", "."]
+      },
       "git": { "type": "local", "command": ["uvx", "mcp-server-git"] }
     }
   }
