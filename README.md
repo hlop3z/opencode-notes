@@ -1,5 +1,7 @@
 # Opencode Notes
 
+How to use all of this day to day, with OpenCode, with Claude and on its own: [GUIDE.md](GUIDE.md).
+
 ## OpenCode
 
 Needs OpenCode 2 (tested with 2.5.1). Windows has no package for it; install it from Git Bash:
