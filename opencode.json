@@ -1,44 +1,45 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "model": "local/qwen4-35b",
-  "provider": {
+  "providers": {
     "local": {
       "name": "Local",
-      "npm": "@ai-sdk/openai-compatible",
-      "options": {
+      "package": "aisdk:@ai-sdk/openai-compatible",
+      "settings": {
         "baseURL": "http://localhost:8000/v1"
       },
       "models": {
         "qwen4-35b": {
           "name": "Qwen4 35B A3B",
-          "options": {
+          "body": {
             "temperature": 1.0,
             "top_p": 0.95
           },
-          "reasoning": true,
-          "tool_call": true,
+          "capabilities": {
+            "tools": true
+          },
+          "compatibility": {
+            "reasoningField": "reasoning_content"
+          },
           "limit": {
             "context": 126976,
             "output": 32768
-          },
-          "interleaved": {
-            "field": "reasoning_content"
           }
         }
       }
     }
   },
-  "tools": {
-    "filesystem_*": false
-  },
-  "agent": {
+  "agents": {
     "build": {
-      "prompt": "{file:./coder.md}"
+      "system": "{file:./coder.md}"
     }
   },
-  "permission": {
-    "skill": {
-      "*": "deny"
-    }
+  "permissions": [
+    { "action": "external_directory", "resource": "*", "effect": "ask" },
+    { "action": "filesystem_*", "resource": "*", "effect": "deny" },
+    { "action": "skill", "resource": "*", "effect": "deny" }
+  ],
+  "experimental": {
+    "todo": true
   }
 }

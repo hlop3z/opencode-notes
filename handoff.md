@@ -37,7 +37,7 @@ Four downloads were deleted (71 GB): two builds each of Gemma 4 26B and Qwen3.6 
 | Server | llama.cpp build 13258, image pinned by digest |
 | Context | Server 131072; OpenCode 126976, with 32768 for the reply. Keep OpenCode's lower than the server's |
 | Downloads | Docker volume `opencode-models`, 30 GB |
-| Tested with | OpenCode 1.17.20, Docker 29.5.2, Compose 5.1.3, Python 3.14.5 (standard library only), Windows 11 |
+| Tested with | OpenCode 2.5.1 (earlier runs 1.17.20), Docker 29.5.2, Compose 5.1.3, Python 3.14.5 (standard library only), Windows 11 |
 | Hardware | RTX 4090 24 GB, 32 GB RAM |
 
 `--alias` in `models/qwen4.env` must match the model name in `opencode.json`.
@@ -46,7 +46,8 @@ Four downloads were deleted (71 GB): two builds each of Gemma 4 26B and Qwen3.6 
 
 | Check | Result |
 | --- | --- |
-| Four tasks, three full runs | 3 of 4 solved each time |
+| Four tasks, three full runs on OpenCode 1.17.20 | 3 of 4 solved each time |
+| Four tasks, one full run on OpenCode 2.5.1 | 4 of 4 solved, 33 minutes |
 | Billing task on the final configuration | Pass, 12/12 in 235 s; with the pinned model, 12/12 in 254 s |
 | First download, start without internet, missing part | Pass, with a tiny split model, not the real one |
 | `python e2e/run.py --self-test` | Pass, in this repo and in a fresh clone |
@@ -59,7 +60,7 @@ Failures in the full runs:
 - **Run 2, language 10/11:** a lambda passed to a Python function can't be called.
 - **Run 3, job runner 10/11:** wrong start order again.
 
-Not validated: a first start with an empty volume (the 30 GB download through this setup), a second PC, Linux, and the full four tasks since `opencode.json` was trimmed to one model. Qwen4's own entry didn't change.
+Not validated: a first start with an empty volume (the 30 GB download through this setup), a second PC, Linux, and repeated runs on OpenCode 2.
 
 ## Known issues and risks
 
@@ -72,6 +73,8 @@ Not validated: a first start with an empty volume (the 30 GB download through th
 ## Outside this repo
 
 - `OPENCODE_CONFIG` is set for the Windows user and points to this repo's `opencode.json`, so every project uses this model, `coder.md` and the skills block. Moving this repo breaks that.
+- OpenCode 2.5.1 replaced 1.17.20 in `~/.opencode/bin` on 2026-12-14, at the user's request and without a backup. Its background service reads `OPENCODE_CONFIG` only at start; after changing it, run `opencode service restart`.
+- `~/.opencode/opencode.json` holds the global MCP servers. Its `fetch` entry was fixed on 2026-12-14 (`command` as one list); all 7 servers now connect.
 - `~/.config/opencode/opencode.jsonc` no longer lists Ollama. The old version is next to it as `opencode.jsonc.bak-2026-12-14`.
 - The vLLM images `vllm/vllm-openai:latest` (28 GB) and `:gemma4-unified-cu129` (36 GB) belong to the user. This setup doesn't need them. Ask before deleting them.
 - Windows may not show the freed 71 GB until Docker's virtual disk is compacted.

@@ -1,6 +1,6 @@
 # Findings: local models behind OpenCode
 
-Tested on 2026-12-14. Testing is finished; "Not tested" lists what was left out.
+Tested on 2026-12-14 with OpenCode 1.17.20, then once more with OpenCode 2.5.1. Testing is finished; "Not tested" lists what was left out.
 
 **Goal:** a portable Docker setup that runs an open model for OpenCode on one PC, and the model that comes closest to a top hosted model on real coding work.
 
@@ -10,14 +10,14 @@ Tested on 2026-12-14. Testing is finished; "Not tested" lists what was left out.
 
 | Model       | Tasks solved                               | Writes             |
 | ----------- | ------------------------------------------ | ------------------ |
-| **Qwen4**   | **3 of 4 in each of three runs**           | about 114 tokens/s |
+| **Qwen4**   | **3 of 4 in each of three runs; 4 of 4 in one run on OpenCode 2** | about 114 tokens/s |
 | Gemma 4 26B | 1 of 4 at best, in four runs               |                    |
 | Qwen3.6 27B | 1 of 2; failed the language task both times | 30 to 40 tokens/s  |
 
 - **Good for:** everyday fixes, features and large repetitive changes. It solved billing and migration every time.
 - **Review closely:** code that runs things in parallel (job runner solved 1 of 3 times), and any claim that everything works. Its own tests passed in runs that still had bugs.
 - **Not proven:** Qwen3.6 never got to finish the job runner or the migration, so it is the less tested of the two. It was stopped because it could no longer beat Qwen4's result, not because it failed those tasks.
-- No model passed all four tasks in one run. The reference solutions, written by Claude, do.
+- On OpenCode 1 no model passed all four tasks in one run. On OpenCode 2 Qwen4 did, in its one run so far. The reference solutions, written by Claude, pass them all.
 - Configuration mattered a lot. Several low scores came from limits or settings, not from the model alone.
 
 ## The PC
@@ -56,6 +56,7 @@ Only one model fits at a time. Close ComfyUI and anything else that uses the GPU
 | **Qwen4 2** | Same | 12/12 | 10/11 (f) | 11/11 | 3/3 | **3** |
 | **Qwen4 3** | Same | 12/12 | 11/11 | 10/11 (g) | 3/3 | **3** |
 | Qwen3.6 2 | 64K context, 30 min | not run | 0/11 (h) | stopped (i) | not run | 0 of 1 |
+| **Qwen4 4** | **OpenCode 2.5.1**, same model and limits | 12/12 | 11/11 | 11/11 | 3/3 | **4** |
 
 - (a) The test runner ended this one after 22 seconds because of a permission prompt. Fixed since.
 - (b) It went through the whole job and removed the old module, but at least one report returned the wrong result.
@@ -66,6 +67,7 @@ Only one model fits at a time. Close ComfyUI and anything else that uses the GPU
 - (g) The wrong start order from run 1 again.
 - (h) Out of time in the middle of a larger edit, which left the file broken. Two minutes earlier about 6 of its own tests were failing, so 0/11 understates the work.
 - (i) Stopped after 9 minutes, when testing ended. Not a model failure.
+- Qwen4 run 4 is the first run to solve all four tasks. It is one run, so it shows that OpenCode 2 works at least as well, not that it is better. Times: 140, 742, 800 and 305 seconds, 33 minutes in all. 1 of 155 tool calls failed. The language task peaked at 106K of the 127K context.
 - Over its three runs Qwen4 solved billing 3 of 3 times, migration 3 of 3, language 2 of 3 and the job runner 1 of 3. After the other models were removed, billing alone was run once more on the final configuration: 12/12 in 235 seconds.
 - Qwen4 needs 30 to 34 minutes for all four tasks. In run 1, 3 of its 186 tool calls failed, two of them refused by the test's own permission rule. Runs 2 and 3 had 1 and 2 failed calls.
 - Each row is a single run, and results vary between runs. Small differences are not evidence. Only Qwen4 has been repeated with the same setup.
@@ -165,13 +167,23 @@ On 2026-12-14 the test jobs were stopped when Windows had 1.8 GB left of its 63 
 
 ## OpenCode settings worth knowing
 
-- `~/.opencode/opencode.json` overrides a file passed through `OPENCODE_CONFIG`. `OPENCODE_CONFIG_CONTENT` overrides both.
-- `"enabled": false` on an MCP server here has no effect if the global file defines that server. Hiding its tools with `"tools": {"name_*": false}` does work.
-- `interleaved: {"field": "reasoning_content"}` sends a model's thinking back to it between tool calls.
-- Extra request values such as `thinking_token_budget` go in the model's `options`.
+The tests above ran on OpenCode 1.17.20. This repo now uses OpenCode 2 (2.5.1), and `opencode.json` is in its format.
+
+- `~/.opencode/opencode.json` overrides a file passed through `OPENCODE_CONFIG`. `OPENCODE_CONFIG_CONTENT` overrides both. Check the order with `opencode debug config`.
+- A project file can't switch off an MCP server that `~/.opencode/opencode.json` defines, because that file has the higher precedence. A `deny` rule on its tools, such as `filesystem_*`, works.
+- `compatibility.reasoningField: "reasoning_content"` sends the model's thinking back to it between tool calls (V1: `interleaved`).
+- Extra request values such as `temperature` go in the model's `body` (V1: `options`).
 - `coder.md` must sit next to `opencode.json`, because the config points to it.
-- The README's sample config adds the `filesystem` server that caused the failed calls above.
-- `~/.config/opencode/opencode.jsonc` still points to Ollama, which is no longer installed.
+- The `filesystem` server in the global file causes failed calls; this repo's config denies its tools.
+
+### Changes in OpenCode 2 that matter here
+
+- **Tool names and arguments changed.** `bash` is now `shell`, and the file tools take `path` instead of `filePath`. `coder.md` names the arguments, so it was updated.
+- **`todowrite` is off by default.** `coder.md` relies on it, so `experimental.todo` turns it back on.
+- **Access outside the project is allowed by default.** V1 asked first. `opencode.json` restores the question, and the test runner denies it.
+- **A background service** handles every run and reads environment variables when it starts. The test runner passes its settings through `OPENCODE_CONFIG_CONTENT`, so it uses `--standalone` for a private server. `run` no longer has `--dir`.
+- **MCP tools sit behind one `execute` tool** ("Code Mode") instead of being listed one by one. The model sees 12 tools.
+- **Smaller prompt.** Instructions and tool definitions take about 5,500 tokens with Qwen4, against about 14,000 noted with Qwen3.6 on V1 (see "Qwen's context loop").
 
 ## Other models considered
 

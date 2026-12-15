@@ -1,58 +1,39 @@
 # Opencode Notes
 
-## Config
+## OpenCode
 
-File: `opencode.json`
+Needs OpenCode 2 (tested with 2.5.1). Windows has no package for it; install it from Git Bash:
+
+```sh
+curl -fsSL https://opencode.ai/v2/install | bash
+```
+
+## Tool servers (MCP)
+
+These go in the global config, here `~/.opencode/opencode.json`, so every project gets them:
 
 ```json
 {
   "$schema": "https://opencode.ai/config.json",
   "mcp": {
-    "context7": {
-      "type": "remote",
-      "url": "https://mcp.context7.com/mcp",
-      "enabled": true
-    },
-    "fetch": {
-      "type": "local",
-      "command": "uvx",
-      "args": ["mcp-server-fetch"],
-      "enabled": true
-    },
-    "playwright": {
-      "type": "local",
-      "command": ["npx", "-y", "playwright-mcp"],
-      "enabled": true
-    },
-    "memory": {
-      "type": "local",
-      "command": ["npx", "-y", "@modelcontextprotocol/server-memory"],
-      "enabled": true
-    },
-    "sequential-thinking": {
-      "type": "local",
-      "command": [
-        "npx",
-        "-y",
-        "@modelcontextprotocol/server-sequential-thinking"
-      ],
-      "enabled": true
-    },
-    "filesystem": {
-      "type": "local",
-      "command": ["npx", "-y", "@modelcontextprotocol/server-filesystem", "."],
-      "enabled": true
-    },
-    "git": {
-      "type": "local",
-      "command": ["uvx", "mcp-server-git"],
-      "enabled": true
+    "servers": {
+      "context7": { "type": "remote", "url": "https://mcp.context7.com/mcp" },
+      "fetch": { "type": "local", "command": ["uvx", "mcp-server-fetch"] },
+      "playwright": { "type": "local", "command": ["npx", "-y", "playwright-mcp"] },
+      "memory": { "type": "local", "command": ["npx", "-y", "@modelcontextprotocol/server-memory"] },
+      "sequential-thinking": { "type": "local", "command": ["npx", "-y", "@modelcontextprotocol/server-sequential-thinking"] },
+      "filesystem": { "type": "local", "command": ["npx", "-y", "@modelcontextprotocol/server-filesystem", "."] },
+      "git": { "type": "local", "command": ["uvx", "mcp-server-git"] }
     }
   }
 }
 ```
 
+`command` is one list: the program, then its arguments. Written as a string with a separate `args` list, `fetch` didn't load in OpenCode 1.17.
+
 The `filesystem` server repeats file tools that OpenCode already has, and local models mix the two up. This repo's `opencode.json` hides its tools.
+
+Check them with `opencode mcp list`. Through the background service it shows each server's status; with `--standalone` it can say "No MCP servers configured" before they have connected.
 
 ## Local model
 
@@ -72,6 +53,8 @@ setx OPENCODE_CONFIG "C:\path\to\opencode-notes\opencode.json"
 ```
 
 Keep `coder.md` next to `opencode.json`; it holds the model's working instructions.
+
+OpenCode 2 runs a background service, and it reads `OPENCODE_CONFIG` only when it starts. After changing that variable, run `opencode service restart`.
 
 Review what it writes, above all code that runs things in parallel. It sometimes reports work as finished when bugs remain.
 

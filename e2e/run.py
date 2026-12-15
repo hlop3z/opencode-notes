@@ -56,9 +56,12 @@ def solve(task, folder, model, minutes):
     """Let OpenCode work on the task. Returns a summary of what it did."""
     # Nobody is here to answer questions, and an unanswered one ends the run. Refuse
     # access outside the folder instead, so the model sees the error and carries on.
-    unattended = {"permission": {"external_directory": "deny"}}
+    unattended = {"permissions": [{"action": "external_directory", "resource": "*", "effect": "deny"}]}
     env = {**os.environ, "OPENCODE_CONFIG": str(CONFIG), "OPENCODE_CONFIG_CONTENT": json.dumps(unattended)}
-    command = [shutil.which("opencode"), "run", "--format", "json", "-m", model, "--dir", str(folder)]
+    # A private server, so these settings apply: OpenCode's shared background
+    # service keeps the settings it started with. --archived keeps test runs
+    # out of the session list.
+    command = [shutil.which("opencode"), "run", "--standalone", "--archived", "--format", "json", "-m", model]
     log = folder.with_suffix(".jsonl")
     with log.open("w", encoding="utf-8") as out, folder.with_suffix(".err").open("w") as err:
         process = subprocess.Popen(command, cwd=folder, env=env, stdout=out, stderr=err, stdin=subprocess.PIPE)
