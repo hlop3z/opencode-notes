@@ -18,7 +18,7 @@ A portable Docker setup that runs an open model locally for OpenCode, plus tests
 | `README.md` | How to start, use and test the model |
 | `templates/scripts/delegate.py` | One task to OpenCode in a Git worktree, checked by acceptance tests it never saw. Standalone; the skill folder holds a copy |
 | `templates/scripts/mcp_server.py` | The same as MCP tools (start, status, retry) for any MCP client. Standard library only |
-| `templates/` | Files users copy into their own projects: a Claude Code skill, MCP setup and instruction files for Codex, Cursor, Copilot and Gemini. Not yet tested in those tools |
+| `templates/` | Files users copy into their own projects: a Claude Code skill, MCP setup and instruction files for Codex, Cursor, Copilot and Gemini. Only the Claude Code skill has been tried; see Validation |
 
 Four downloads were deleted (71 GB): two builds each of Gemma 4 26B and Qwen3.6 27B. Their settings are in `FINDINGS.md` under "Removed models".
 
@@ -56,6 +56,8 @@ Four downloads were deleted (71 GB): two builds each of Gemma 4 26B and Qwen3.6 
 | First download, start without internet, missing part | Pass, with a tiny split model, not the real one |
 | `python e2e/run.py --self-test` | Pass, in this repo and in a fresh clone |
 | Compose setup from a fresh clone | Valid and identical to this repo's |
+| `restart: unless-stopped` and the external volume, on the running server | Recreated without the volume warning, healthy, lists `qwen4-35b` |
+| Claude Code skill `delegate-local`, two headless `claude -p` runs | Loads, but not chosen: Claude did both jobs itself (2 functions; 10 classes with 161 tests) |
 | `opencode.json` used from another folder through `OPENCODE_CONFIG` | Pass, on a small file task |
 
 Failures in the full runs:
@@ -95,4 +97,6 @@ Nothing is required. In order of use:
    curl http://localhost:8000/v1/models
    ```
 2. On a second PC: clone, start the server, then run `python e2e/run.py -t 1`. Expect 12/12 in about 4 minutes.
-3. Only if asked: try MiMo V2.6 Distill 9B if Qwen4 needs too much memory.
+3. To delegate from Claude Code, ask for the local agent by name. Left to its own judgment, Claude does the work itself.
+4. Only if asked, and only after saying what it will cost: test the skill's full path under `claude -p` (a background `delegate.py` run, then `--retry`). Those sessions use the user's Claude plan; the two skill tests cost about $0.72 at API prices.
+5. Only if asked: try MiMo V2.6 Distill 9B if Qwen4 needs too much memory.

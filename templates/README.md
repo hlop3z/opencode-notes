@@ -42,4 +42,5 @@ The full method and its evidence are in [GUIDE.md](../GUIDE.md), section 4.
 
 - `delegate.py`: **Tested** on the local model. A bug fix passed; a failing run was retried; a run in Claude Code's background passed.
 - `mcp_server.py`: **Tested** over the protocol (start, status, retry, one job at a time), not yet inside a client.
-- Instruction files and the skill: **Supported**. No tool has been checked loading them yet.
+- The skill: **Loads, but isn't chosen on its own.** Claude Code 2.1.347 (Opus 5.5) listed it in two headless tests and did the work itself both times: 2 functions in 32 s, then 10 classes with 161 tests in 67 s. For jobs like these, doing them is faster than writing a task file. Ask for it by name ("use the local agent for this"). Its run in the background under `claude -p` is still untested.
+- Instruction files: **Supported**. No tool has been checked loading them yet.
