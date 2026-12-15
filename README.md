@@ -2,6 +2,8 @@
 
 How to use all of this day to day, with OpenCode, with Claude and on its own: [GUIDE.md](GUIDE.md).
 
+Instruction files that make Claude Code, Codex, Cursor, Copilot and Gemini delegate bulk work to it: [templates/](templates/README.md). Copy what you need into your project; the files are self-contained.
+
 ## OpenCode
 
 Needs OpenCode 2 (tested with 2.5.1). Windows has no package for it; install it from Git Bash:
@@ -82,3 +84,5 @@ Review what it writes, above all code that runs things in parallel. It sometimes
 python e2e/run.py               # four real coding tasks, about 35 minutes
 python e2e/run.py --self-test   # check the tests themselves, no model needed
 ```
+
+Every validation command, with what counts as a pass, is in [checks.md](checks.md).

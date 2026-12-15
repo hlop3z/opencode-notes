@@ -35,6 +35,7 @@ Every feature has a label:
 | `coder.md`                                     | Qwen's working method: read everything, list the rules, write early, test against the rules, never claim untested success.                                                         |
 | `e2e/`                                         | Four real tasks with hidden tests. Shows in about 35 minutes whether a change to the model, settings or OpenCode made things better or worse.                                      |
 | `FINDINGS.md`                                  | Every result, fix and dead end so far.                                                                                                                                             |
+| `checks.md`                                    | The validation commands and what counts as a pass.                                                                                                                                 |
 
 What the tests show (`FINDINGS.md`):
 
@@ -58,7 +59,7 @@ opencode                                                  # in any project
 
 `OPENCODE_CONFIG` points every project at this repo's `opencode.json` (set once with `setx`, see the README). OpenCode 2 runs a shared background service that reads that variable only when it starts, so run `opencode service restart` after changing it. After editing `opencode.json`, `opencode reload` reloads the settings without a restart.
 
-Close Chrome and ComfyUI first: the model takes about 23 of the 24 GB of GPU memory.
+Close Chrome and anything else that uses the GPU first: the model takes about 23 of the 24 GB of GPU memory.
 
 ### 2.2 The terminal UI **Supported**
 
@@ -158,7 +159,7 @@ Review this diff. $ARGUMENTS
 
 ### 2.6 Project instructions
 
-OpenCode reads `AGENTS.md` in the project and its parent folders. Where a folder has none, it reads `CLAUDE.md` instead. So `music-maker`, `music-to-visualizer` and `ai-appraise`, which have a `CLAUDE.md`, already give Qwen the same project rules Claude gets.
+OpenCode reads `AGENTS.md` in the project and its parent folders. Where a folder has none, it reads `CLAUDE.md` instead. So a project that already has a `CLAUDE.md` gives Qwen the same project rules Claude gets.
 
 Good things to put there for Qwen: the exact test command, what "done" means, files it must never touch, and traps a newcomer would fall into. Keep it short; it is sent with every request. OpenCode notices edits to it during a session.
 
@@ -177,7 +178,7 @@ Good things to put there for Qwen: the exact test command, what "done" means, fi
 }
 ```
 
-For example, in `ytb` a rule like the third one keeps an agent out of `state/ledger.json`, the uploader's record of every upload. Denying `git push` everywhere is a sensible default for a local model.
+For example, in a project that keeps a ledger of what it has published, a rule like the third one keeps an agent out of `state/ledger.json`. Denying `git push` everywhere is a sensible default for a local model.
 
 ### 2.8 Context: the main limit
 
@@ -281,15 +282,15 @@ Add a server with `opencode mcp add <name> -- <command>`. Check them with `openc
 - Reading one page with `fetch`. General web search needs an API key or Claude Agent (section 4.4).
 - Data work in Python: Qwen writes and runs the analysis script, so the numbers come from code, not from the model.
 
-### Your projects
+### Fitting it to your own projects
 
-| Project                                | Where Qwen fits                                                                                                                                                                   | Status                                                                               |
-| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `ytb` (HCM uploader)                   | Drafting titles, descriptions and Spanish versions for new collections; extending `scripts/classify.py` to `reggaeton_v1` or `corridos_tumbados_v1`; drafting replies to comments | **Needs work**: prompts and a check step. `hcm` stays the only thing that publishes. |
-| `music-maker`                          | Its planner already accepts any `complete(prompt, schema)` function; one pointing at `localhost:8000` with `json_schema` would use Qwen                                           | **Needs work**: a small adapter                                                      |
-| `taskd`                                | Can run `opencode run` on a schedule, if you want those jobs in taskd's history                                                                                                   | **Supported** (shell tasks); OpenCode's own automations do the same without it       |
-| `ai-appraise`                          | Also serves on port 8000 by default. Run one of them on another port (`PORT=8001` for the model, plus `baseURL` in `opencode.json`)                                               | Conflict to avoid                                                                    |
-| ComfyUI, `music-to-visualizer` renders | Compete for the GPU. Stop the model first: `docker compose --env-file models/qwen4.env down`                                                                                      | Conflict to avoid                                                                    |
+| Situation                                  | Where Qwen fits                                                                                         | Status                                                  |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| A tool that publishes or uploads           | Qwen drafts text and classifies items; your own script, not the model, does the publishing              | **Needs work**: prompts and a check step                |
+| A pipeline with a pluggable model call     | If it accepts any `complete(prompt, schema)` function, point one at `localhost:8000` with `json_schema` | **Needs work**: a small adapter                         |
+| A scheduler                                | Can run `opencode run` on a timer, if you want those jobs in its history                                | **Supported** (shell tasks); OpenCode automations too   |
+| Another local server on port 8000          | Run one of them on another port (`PORT=8001` for the model, plus `baseURL` in `opencode.json`)          | Conflict to avoid                                       |
+| GPU-heavy work (image, video, audio) | Competes for the GPU. Stop the model first: `docker compose --env-file models/qwen4.env down`           | Conflict to avoid                                       |
 
 ---
 
@@ -324,7 +325,16 @@ This is `e2e/run.py` applied to real work: Claude prepares, Qwen works, a check 
 5. On failure, Claude sends the failing output back with `opencode run --continue …`, or fixes it itself.
 6. Claude reviews the diff, then you merge.
 
-Tell Claude Code "hand this to Qwen through OpenCode the way `e2e/run.py` does" and point it at this guide. The worktree keeps your checkout safe while Qwen works.
+[`templates/scripts/delegate.py`](templates/scripts/delegate.py), copied into the project's `scripts/`, does steps 3 to 5 in one command and prints a short report (**Tested**):
+
+```sh
+python scripts/delegate.py task.md --test "python -m pytest -q" --tests ../acceptance/
+python scripts/delegate.py task.md --test "python -m pytest -q" --tests ../acceptance/ --retry   # again, with the failure
+```
+
+`templates/scripts/mcp_server.py` offers the same as tools (`delegate_start`, `delegate_status`, `delegate_retry`) to any MCP client: Claude Code, Codex, Cursor, Gemini CLI, Zed. Setup for each is in [templates/mcp/](templates/mcp/README.md).
+
+To make this automatic, copy the matching file from [templates/](templates/README.md) into a project (`CLAUDE.md`, `AGENTS.md` and others), or the `/qwen` command. They tell Claude Code, Codex, Cursor, Copilot and Gemini when and how to delegate. The worktree keeps your checkout safe while Qwen works.
 
 ### 4.3 Claude Code on the local model **Tested** (small task)
 
@@ -375,7 +385,7 @@ Not run here, because connecting would use your Claude plan.
 
 ### 4.5 Claude calls the model API directly **Tested**
 
-For bulk text work, with no agent needed, Claude Code can write a script that sends each item to `localhost:8000` and forces the answer into a JSON schema (section 6). Good for classifying 1,000 tracks, drafting descriptions, or extracting fields from logs. Claude designs the prompt, the schema and the check; Qwen does the volume.
+For bulk text work, with no agent needed, Claude Code can write a script that sends each item to `localhost:8000` and forces the answer into a JSON schema (section 6). Good for classifying 1,000 records, drafting descriptions, or extracting fields from logs. Claude designs the prompt, the schema and the check; Qwen does the volume.
 
 ### 4.6 Shared ground
 
@@ -386,8 +396,8 @@ For bulk text work, with no agent needed, Claude Code can write a script that se
 ### 4.7 Don't
 
 - Don't trust Qwen's report of success. Run a check it didn't write.
-- Don't give Qwen tools while it reads untrusted text, such as YouTube comments or web pages. Send that text through the plain API (section 6), where it can't act.
-- Don't let it push, publish or upload. Keep those in your own scripts, like `hcm`.
+- Don't give Qwen tools while it reads untrusted text, such as user comments or web pages. Send that text through the plain API (section 6), where it can't act.
+- Don't let it push, publish or upload. Keep those in your own scripts.
 
 ---
 
@@ -406,7 +416,7 @@ Only connections that add something:
 | `@opencode/client` (TypeScript)                                 | Drive the OpenCode service from your own code: sessions, prompts, events                       | **Supported**                                           |
 | GitHub Actions                                                  | GitHub's runners can't reach your PC's `localhost`; only a self-hosted runner on this PC could | **Needs work**                                          |
 
-Not worth it: a second local model server (the GPU is full), or wiring Qwen into something that already works without it, like `hcm` uploads.
+Not worth it: a second local model server (the GPU is full), or wiring Qwen into something that already works without it, like an existing upload script.
 
 ---
 
@@ -462,12 +472,12 @@ Limits: one request at a time (others wait in line), text only, no password (the
 All **Needs work** unless marked: none of these exist yet.
 
 1. **Settings benchmark.** `e2e/run.py` measures any change: a new OpenCode version, a `coder.md` edit, a new model. Run it before and after. (**Tested**: this is how OpenCode 2 was checked.)
-2. **Your own hidden-test tasks.** Add tasks from your projects to `e2e/tasks/` (a prompt, a starting folder, hidden tests, a reference). Then you know how Qwen handles your code, not just the samples.
+2. **Your own hidden-test tasks.** Add tasks from your own projects to `e2e/tasks/` (a prompt, a starting folder, hidden tests, a reference). Then you know how Qwen handles your code, not just the samples.
 3. **Night shift.** An automation that runs every project's tests at night and, for each failure, has Qwen draft a fix in a worktree with a short note. Morning review only.
 4. **Spec, tests, then Qwen.** For each new feature, Claude writes `SPEC.md` and hidden tests, Qwen builds, the tests decide. Claude spends tokens only on the parts it's best at.
 5. **Second opinion on the cheap.** Before asking Claude to review a large diff, run the local reviewer agent first and fix what it finds.
-6. **Channel text pipeline.** For a new collection: extract tags (existing `scripts/extract.py`), have Qwen pick a style from a fixed list with `json_schema`, check the result against rules in Python, write the upload queue. `hcm` uploads as today.
-7. **Comment triage.** Pull YouTube comments, classify them through the API (spam, question, praise), draft replies to questions for you to approve. Never with tools, since comments are untrusted.
+6. **Text pipeline.** For each new batch of items: extract fields with a script, have Qwen pick a category from a fixed list with `json_schema`, check the result against rules in Python, write a review queue. A separate script publishes.
+7. **Inbox triage.** Pull user comments or tickets, classify them through the API (spam, question, praise), draft replies to questions for you to approve. Never with tools, since the text is untrusted.
 8. **Living docs.** A weekly automation that compares each repo's README and handoff with recent commits and lists what's out of date.
 9. **Private code review.** Code you can't send to a cloud service can still get an AI review here.
 10. **Offline work.** Once downloaded, the model runs without internet. OpenCode's core tools work offline; `fetch`, `context7` and web search don't.
@@ -555,8 +565,8 @@ Compare with the tables in `FINDINGS.md`. One run isn't proof; repeat before con
 | `/command` or `/api/...` arrives as `C:/Program Files/Git/...` | `MSYS_NO_PATHCONV=1` in Git Bash, or PowerShell                                                               |
 | A slash command in `opencode run` does nothing                 | Commands are for the UI; use `--agent` and a full prompt                                                      |
 | A scripted run hangs                                           | Deny instead of ask for scripted runs, and use `timeout`                                                      |
-| The model server won't start                                   | Close Chrome and ComfyUI, or lower `-c` in `models/qwen4.env` and `limit.context` in `opencode.json` together |
-| Port 8000 already in use                                       | `ai-appraise` uses it too; move one of them                                                                   |
+| The model server won't start                                   | Close Chrome and other GPU programs, or lower `-c` in `models/qwen4.env` and `limit.context` in `opencode.json` together |
+| Port 8000 already in use                                       | another local server uses it; move one of them                                                                   |
 | Qwen says it's done, but it isn't                              | Expected now and then; that's why the checks exist                                                            |
 
 For the full history of what was tried, see `FINDINGS.md`. For the current state and next steps, see `handoff.md`.

@@ -28,7 +28,7 @@ Tested on 2026-12-14 with OpenCode 1.17.20, then once more with OpenCode 2.5.1. 
 | CPU / RAM | Ryzen 7 5800X3D / 32 GB, about 16 GB available to Docker    |
 | Software  | Windows 11, Docker with WSL2, vLLM 0.25.0, OpenCode 1.17.20 |
 
-Only one model fits at a time. Close ComfyUI and anything else that uses the GPU first.
+Only one model fits at a time. Close anything else that uses the GPU first.
 
 ## The tests
 

@@ -14,7 +14,11 @@ A portable Docker setup that runs an open model locally for OpenCode, plus tests
 | `opencode.json`, `coder.md` | OpenCode's model, limits, tools and working instructions |
 | `e2e/` | Four coding tasks with hidden tests and reference solutions |
 | `FINDINGS.md` | Every result, fix and failed attempt. Read this before trying another model |
+| `checks.md` | The validation commands and what counts as a pass, in one home |
 | `README.md` | How to start, use and test the model |
+| `templates/scripts/delegate.py` | One task to OpenCode in a Git worktree, checked by acceptance tests it never saw. Standalone; the skill folder holds a copy |
+| `templates/scripts/mcp_server.py` | The same as MCP tools (start, status, retry) for any MCP client. Standard library only |
+| `templates/` | Files users copy into their own projects: a Claude Code skill, MCP setup and instruction files for Codex, Cursor, Copilot and Gemini. Not yet tested in those tools |
 
 Four downloads were deleted (71 GB): two builds each of Gemma 4 26B and Qwen3.6 27B. Their settings are in `FINDINGS.md` under "Removed models".
 
@@ -65,7 +69,7 @@ Not validated: a first start with an empty volume (the 30 GB download through th
 ## Known issues and risks
 
 - **Qwen4 claims success when bugs remain.** Its own tests passed in runs that failed the hidden ones. Review its work, above all concurrent code.
-- **Memory is tight.** About 1 GB of GPU memory stays free. Windows ran low once and the test jobs were stopped. Close Chrome and ComfyUI first, or lower `-c` in `models/qwen4.env` and `context` in `opencode.json` together.
+- **Memory is tight.** About 1 GB of GPU memory stays free. Windows ran low once and the test jobs were stopped. Close Chrome and other GPU programs first, or lower `-c` in `models/qwen4.env` and `context` in `opencode.json` together.
 - **The server doesn't start by itself** after a reboot.
 - **Compose warns that the volume wasn't created by it.** Harmless, but `docker compose down -v` may delete the download.
 - **Scores are from a few runs** and vary. Qwen3.6 and Gemma were tested less evenly; see "Not tested" in `FINDINGS.md`.
