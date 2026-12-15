@@ -70,8 +70,8 @@ Not validated: a first start with an empty volume (the 30 GB download through th
 
 - **Qwen4 claims success when bugs remain.** Its own tests passed in runs that failed the hidden ones. Review its work, above all concurrent code.
 - **Memory is tight.** About 1 GB of GPU memory stays free. Windows ran low once and the test jobs were stopped. Close Chrome and other GPU programs first, or lower `-c` in `models/qwen4.env` and `context` in `opencode.json` together.
-- **The server doesn't start by itself** after a reboot.
-- **Compose warns that the volume wasn't created by it.** Harmless, but `docker compose down -v` may delete the download.
+- **After a reboot the server comes back only if Docker Desktop starts at login.** The container has `restart: unless-stopped`, but Docker Desktop's `AutoStart` is off on this PC, by the user's choice: they start Docker when they want the model. Don't turn it on.
+- **The volume `opencode-models` is external.** A new PC needs `docker volume create opencode-models` once before the first start. In return, `docker compose down -v` can't delete the download, and the old Compose warning is gone.
 - **Scores are from a few runs** and vary. Qwen3.6 and Gemma were tested less evenly; see "Not tested" in `FINDINGS.md`.
 
 ## Outside this repo
@@ -88,11 +88,11 @@ Not validated: a first start with an empty volume (the 30 GB download through th
 
 Nothing is required. In order of use:
 
-1. Pull `main`. The work was merged from the branch `local-model-setup`.
-2. Start the server if needed and check that it answers:
+1. Start the server if needed and check that it answers:
    ```sh
+   docker volume create opencode-models   # harmless if it exists
    docker compose --env-file models/qwen4.env up -d --wait
    curl http://localhost:8000/v1/models
    ```
-3. On a second PC: clone, start the server, then run `python e2e/run.py -t 1`. Expect 12/12 in about 4 minutes.
-4. Only if asked: try MiMo V2.6 Distill 9B if Qwen4 needs too much memory.
+2. On a second PC: clone, start the server, then run `python e2e/run.py -t 1`. Expect 12/12 in about 4 minutes.
+3. Only if asked: try MiMo V2.6 Distill 9B if Qwen4 needs too much memory.

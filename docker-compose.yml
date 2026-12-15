@@ -1,5 +1,6 @@
 # Local model server for OpenCode (OpenAI-compatible API on port 8000).
 #
+#   docker volume create opencode-models    # once; holds the downloads
 #   docker compose --env-file models/qwen4.env up -d --wait
 #
 # To try another model, add a file to models/ and run the same command with it.
@@ -11,7 +12,9 @@ services:
   model:
     image: ${IMAGE:?choose a model, e.g. --env-file models/qwen4.env}
     container_name: opencode-model
-    restart: "no"
+    # Starts again with Docker (after a reboot too, if Docker Desktop starts at
+    # login), unless you stopped it yourself.
+    restart: unless-stopped
     ports:
       # Loopback only: the API has no password.
       - "127.0.0.1:${PORT:-8000}:8000"
@@ -44,4 +47,6 @@ services:
 volumes:
   models:
     name: opencode-models
-    # Created on first use; survives "docker compose down".
+    # Made once with "docker volume create opencode-models". Compose never
+    # deletes it, not even with "down -v", so the 30 GB download stays.
+    external: true

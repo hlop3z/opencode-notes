@@ -62,9 +62,12 @@ Runs Qwen4 35B A3B in Docker. It did best in the tests in [FINDINGS.md](FINDINGS
 Needs an NVIDIA GPU with 24 GB, about 16 GB of RAM for Docker, and 40 GB of disk space. Close Chrome and anything else that uses the GPU first.
 
 ```sh
+docker volume create opencode-models                      # once; holds the download
 docker compose --env-file models/qwen4.env up -d --wait   # start; the first time downloads 30 GB
 docker compose --env-file models/qwen4.env down           # stop; keeps the download
 ```
+
+Once started, the server comes back by itself whenever Docker starts, until you stop it with `down`. To have it ready after a reboot, turn on "Start Docker Desktop when you sign in" in Docker Desktop's settings.
 
 OpenCode uses it automatically in this folder. To use it in other projects, point OpenCode at this config, then open a new terminal:
 
