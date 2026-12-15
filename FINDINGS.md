@@ -1,6 +1,6 @@
 # Findings: local models behind OpenCode
 
-Tested on 2026-12-14 with OpenCode 1.17.20, then once more with OpenCode 2.5.1. Testing is finished; "Not tested" lists what was left out.
+Tested on 2026-12-14 with OpenCode 1.17.20, then once more with OpenCode 2.5.1, plus one task with MiMo 9B on OpenCode 2.5.1. Testing is finished; "Not tested" lists what was left out.
 
 **Goal:** a portable Docker setup that runs an open model for OpenCode on one PC, and the model that comes closest to a top hosted model on real coding work.
 
@@ -13,6 +13,7 @@ Tested on 2026-12-14 with OpenCode 1.17.20, then once more with OpenCode 2.5.1. 
 | **Qwen4**   | **3 of 4 in each of three runs; 4 of 4 in one run on OpenCode 2** | about 114 tokens/s |
 | Gemma 4 26B | 1 of 4 at best, in four runs                                      |                    |
 | Qwen3.6 27B | 1 of 2; failed the language task both times                       | 30 to 40 tokens/s  |
+| MiMo 9B     | 0 of 1; 7/12 on billing, which every other model passed           | about 139 tokens/s |
 
 - **Good for:** everyday fixes, features and large repetitive changes. It solved billing and migration every time.
 - **Review closely:** code that runs things in parallel (job runner solved 1 of 3 times), and any claim that everything works. Its own tests passed in runs that still had bugs.
@@ -57,6 +58,7 @@ Only one model fits at a time. Close anything else that uses the GPU first.
 | **Qwen4 3** | Same                                             | 12/12   | 11/11     | 10/11 (g)   | 3/3     | **3**  |
 | Qwen3.6 2   | 64K context, 30 min                              | not run | 0/11 (h)  | stopped (i) | not run | 0 of 1 |
 | **Qwen4 4** | **OpenCode 2.5.1**, same model and limits        | 12/12   | 11/11     | 11/11       | 3/3     | **4**  |
+| MiMo 1      | OpenCode 2.5.1, 128K context, thinking on        | 7/12 (j) | not run  | not run     | not run | 0 of 1 |
 
 - (a) The test runner ended this one after 22 seconds because of a permission prompt. Fixed since.
 - (b) It went through the whole job and removed the old module, but at least one report returned the wrong result.
@@ -67,6 +69,7 @@ Only one model fits at a time. Close anything else that uses the GPU first.
 - (g) The wrong start order from run 1 again.
 - (h) Out of time in the middle of a larger edit, which left the file broken. Two minutes earlier about 6 of its own tests were failing, so 0/11 understates the work.
 - (i) Stopped after 9 minutes, when testing ended. Not a model failure.
+- (j) Fixed the money and invoice bugs but got proration wrong: all 5 proration tests failed (for example 0 instead of 990 when the price stays the same). It then reported that 200,000 random property tests confirmed its formula, which were checks of its own wrong formula. 246 seconds, 2 of 44 tool calls failed. The other tasks were not run, as agreed beforehand: below 9/12 on billing, stop.
 - Qwen4 run 4 is the first run to solve all four tasks. It is one run, so it shows that OpenCode 2 works at least as well, not that it is better. Times: 140, 742, 800 and 305 seconds, 33 minutes in all. 1 of 155 tool calls failed. The language task peaked at 106K of the 127K context.
 - Over its three runs Qwen4 solved billing 3 of 3 times, migration 3 of 3, language 2 of 3 and the job runner 1 of 3. After the other models were removed, billing alone was run once more on the final configuration: 12/12 in 235 seconds.
 - Qwen4 needs 30 to 34 minutes for all four tasks. In run 1, 3 of its 186 tool calls failed, two of them refused by the test's own permission rule. Runs 2 and 3 had 1 and 2 failed calls.
@@ -204,9 +207,19 @@ Download sizes checked on Hugging Face on 2026-12-14.
 
 Sources: [Qwen4 35B A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B), [Unsloth's Qwen4 guide](https://unsloth.ai/docs/models/qwen4), [Unsloth's builds](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF), [MiMo 9B](https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B)
 
+### MiMo V2.6 Distill 9B on llama.cpp
+
+Tried on 2026-12-14 to see whether a much smaller model could serve as a light fallback. It can't, for coding: it failed the easiest task (see run MiMo 1).
+
+- Build: bartowski's Q4_K_M, 5.4 GiB, revision `4371da10c84fb26da3592d4cf312d24aa82b7b65`, llama.cpp build 13258.
+- With 128K of context the whole GPU used 10.8 GiB, against 23.3 with Qwen4. It writes about 139 tokens/s.
+- Tool calls came back correctly from the start.
+- **Thinking:** by default the model decides for itself and often skips it. `"chat_template_kwargs": {"enable_thinking": true}` in its `body` in `opencode.json` makes it think every time; the run used this.
+- Sampling, from its `generation_config.json`: temperature 0.6, top_p 0.95, top_k 20.
+
 ## Removed models
 
-Deleted on 2026-12-14, 71 GB in total: both builds of Gemma 4 26B (`cyankiwi` and Red Hat) and of Qwen3.6 27B (`cyankiwi` and Intel), with their files in `models/` and entries in `opencode.json`.
+Deleted on 2026-12-14, 71 GB in total: both builds of Gemma 4 26B (`cyankiwi` and Red Hat) and of Qwen3.6 27B (`cyankiwi` and Intel), with their files in `models/` and entries in `opencode.json`. MiMo 9B (5.4 GB) was deleted the same day, after its test.
 
 To bring one back, copy `models/qwen4.env`, change these values, and add the model to `opencode.json`. It downloads again on first start. Both use:
 
@@ -227,10 +240,17 @@ Qwen3.6 27B (`context` 58880, `output` 16384, and the options `temperature` 0.6,
 OPTIONS=Intel/Qwen3.6-27B-int4-AutoRound --served-model-name qwen3.6-27b --host 0.0.0.0 --port 8000 --max-model-len 64000 --gpu-memory-utilization 0.92 --max-num-seqs 1 --enable-prefix-caching --enable-auto-tool-choice --tool-call-parser qwen3_coder --reasoning-parser qwen3 --language-model-only --max-num-batched-tokens 1024 --compilation-config.mode 0 --compilation-config.cudagraph_mode FULL_DECODE_ONLY
 ```
 
+MiMo 9B runs on llama.cpp, so keep `IMAGE` and `SERVER` from `models/qwen4.env` and change the rest (`context` 126976, `output` 32768, and the options `temperature` 0.6, `top_p` 0.95, `chat_template_kwargs` `{"enable_thinking": true}`):
+
+```
+REVISION=4371da10c84fb26da3592d4cf312d24aa82b7b65
+OPTIONS=-m /models/pinned/${REVISION}/MiMo-V2.6-Distill-Qwen-9B-Q4_K_M.gguf -mu https://huggingface.co/bartowski/MiMo-V2.6-Distill-Qwen-9B-GGUF/resolve/${REVISION}/MiMo-V2.6-Distill-Qwen-9B-Q4_K_M.gguf --alias mimo-9b --host 0.0.0.0 --port 8000 -c 131072 -np 1 -ngl 99 --fit off --temp 0.6 --top-p 0.95 --top-k 20 --min-p 0.0 --reasoning-budget 8192
+```
+
 ## Not tested
 
 1. Qwen3.6 on the migration, and a full run of the job runner.
 2. Whether the compressed copy of Gemma was damaged. Red Hat's build was downloaded but never tested.
 3. Gemma with a thinking limit. Both Qwens had one, so the comparison isn't fully even.
 4. Qwen3.6 at its default temperature of 1.0 instead of 0.6.
-5. MiMo 9B. Worth a try if Qwen4 ever needs too much memory.
+5. MiMo 9B on the other three tasks. It stopped after failing billing.

@@ -20,7 +20,7 @@ A portable Docker setup that runs an open model locally for OpenCode, plus tests
 | `templates/scripts/mcp_server.py` | The same as MCP tools (start, status, retry) for any MCP client. Standard library only |
 | `templates/` | Files users copy into their own projects: a Claude Code skill, MCP setup and instruction files for Codex, Cursor, Copilot and Gemini. Only the Claude Code skill has been tried; see Validation |
 
-Four downloads were deleted (71 GB): two builds each of Gemma 4 26B and Qwen3.6 27B. Their settings are in `FINDINGS.md` under "Removed models".
+Four downloads were deleted (71 GB): two builds each of Gemma 4 26B and Qwen3.6 27B. MiMo 9B was tried afterwards, scored 7/12 on billing and was deleted too. Their settings are in `FINDINGS.md` under "Removed models".
 
 ## Decisions
 
@@ -99,4 +99,4 @@ Nothing is required. In order of use:
 2. On a second PC: clone, start the server, then run `python e2e/run.py -t 1`. Expect 12/12 in about 4 minutes.
 3. To delegate from Claude Code, ask for the local agent by name. Left to its own judgment, Claude does the work itself.
 4. Only if asked, and only after saying what it will cost: test the skill's full path under `claude -p` (a background `delegate.py` run, then `--retry`). Those sessions use the user's Claude plan; the two skill tests cost about $0.72 at API prices.
-5. Only if asked: try MiMo V2.6 Distill 9B if Qwen4 needs too much memory.
+5. MiMo V2.6 Distill 9B was tried and failed billing (7/12), so it is no fallback for coding. Its settings are in `FINDINGS.md` if it's ever wanted again.
